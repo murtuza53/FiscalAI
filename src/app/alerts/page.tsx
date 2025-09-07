@@ -33,9 +33,7 @@ export default function AlertsPage() {
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { currentProfileData } = useData();
-  
-  const categories = [...new Set(currentProfileData.budgets.map(b => b.category))];
+  const { currentProfileData, isInitialized } = useData();
   
   const form = useForm<z.infer<typeof alertFormSchema>>({
     resolver: zodResolver(alertFormSchema),
@@ -59,6 +57,17 @@ export default function AlertsPage() {
     
     setIsLoading(false);
   }
+
+  if (!isInitialized) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold font-headline">Smart Alerts</h1>
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
+  const categories = [...new Set(currentProfileData.budgets.map(b => b.category))];
   
   return (
     <div className="space-y-6">

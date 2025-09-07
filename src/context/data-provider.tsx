@@ -13,6 +13,7 @@ interface DataContextType {
   currentProfileData: AppData[ProfileId];
   addTransaction: (transaction: Transaction) => void;
   addGoal: (goal: Goal) => void;
+  isInitialized: boolean;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -76,6 +77,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     currentProfileData: appData[currentProfile],
     addTransaction,
     addGoal,
+    isInitialized,
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
