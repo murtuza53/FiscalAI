@@ -5,7 +5,6 @@ import {
   ArrowLeftRight,
   Receipt,
   Target,
-  Sparkles,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -27,7 +26,6 @@ const navItems = [
   { href: '/transactions', icon: ArrowLeftRight, label: 'Transactions' },
   { href: '/receipts', icon: Receipt, label: 'Receipts' },
   { href: '/goals', icon: Target, label: 'Goals' },
-  { href: '/alerts', icon: Sparkles, label: 'Smart Alerts' },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
