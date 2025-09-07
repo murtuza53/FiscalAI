@@ -38,6 +38,9 @@ export default function AlertsPage() {
   const form = useForm<z.infer<typeof alertFormSchema>>({
     resolver: zodResolver(alertFormSchema),
     defaultValues: {
+      category: "",
+      budgetedAmount: 0,
+      actualAmount: 0,
       timePeriod: "this month",
     },
   });
