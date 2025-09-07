@@ -17,7 +17,7 @@ export default function TransactionsPage() {
     };
 
     const transactionsWithCumulativeTotal = [...transactions]
-      .reverse()
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()) // Sort oldest to newest
       .reduce((acc, transaction) => {
           const previousTotal = acc.length > 0 ? acc[acc.length - 1].cumulativeTotal : 0;
           const currentAmount = transaction.type === 'income' ? transaction.amount : -transaction.amount;
@@ -25,7 +25,7 @@ export default function TransactionsPage() {
           acc.push({ ...transaction, cumulativeTotal });
           return acc;
       }, [] as (Transaction & { cumulativeTotal: number })[])
-      .reverse();
+      .reverse(); // Reverse for display (newest first)
 
 
     return (
