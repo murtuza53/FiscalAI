@@ -1,3 +1,4 @@
+
 "use client";
 
 import { AddTransactionSheet } from "@/components/add-transaction-sheet";
@@ -14,6 +15,18 @@ export default function TransactionsPage() {
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
     };
+
+    const transactionsWithCumulativeTotal = [...transactions]
+      .reverse()
+      .reduce((acc, transaction) => {
+          const previousTotal = acc.length > 0 ? acc[acc.length - 1].cumulativeTotal : 0;
+          const currentAmount = transaction.type === 'income' ? transaction.amount : -transaction.amount;
+          const cumulativeTotal = previousTotal + currentAmount;
+          acc.push({ ...transaction, cumulativeTotal });
+          return acc;
+      }, [] as (Transaction & { cumulativeTotal: number })[])
+      .reverse();
+
 
     return (
         <div className="space-y-6">
@@ -35,10 +48,11 @@ export default function TransactionsPage() {
                                 <TableHead>Category</TableHead>
                                 <TableHead>Type</TableHead>
                                 <TableHead className="text-right">Amount</TableHead>
+                                <TableHead className="text-right">Cumulative Total</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {transactions.map((transaction: Transaction) => (
+                            {transactionsWithCumulativeTotal.map((transaction: Transaction & { cumulativeTotal: number }) => (
                                 <TableRow key={transaction.id}>
                                     <TableCell>{transaction.date}</TableCell>
                                     <TableCell className="font-medium">{transaction.description}</TableCell>
@@ -51,6 +65,9 @@ export default function TransactionsPage() {
                                     <TableCell className={`text-right font-semibold ${transaction.type === 'income' ? 'text-green-600' : 'text-foreground'}`}>
                                         {transaction.type === 'income' ? '+' : '-'}
                                         {formatCurrency(transaction.amount)}
+                                    </TableCell>
+                                    <TableCell className="text-right font-medium">
+                                        {formatCurrency(transaction.cumulativeTotal)}
                                     </TableCell>
                                 </TableRow>
                             ))}
