@@ -2,8 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { initialData, type AppData, type ProfileId, type Transaction, type Goal } from '@/lib/data';
-
-const STORAGE_KEY = 'fiscalai_data';
+import { db } from '@/lib/firebase';
+import { doc, setDoc, onSnapshot, collection, writeBatch } from "firebase/firestore";
 
 interface DataContextType {
   profiles: { id: ProfileId; name: string }[];
@@ -18,59 +18,55 @@ interface DataContextType {
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
+const PROFILES: { id: ProfileId; name: string }[] = [
+  { id: 'personal', name: 'Personal' },
+  { id: 'family', name: 'Family' },
+  { id: 'business', name: 'Business' },
+];
+
 export function DataProvider({ children }: { children: ReactNode }) {
   const [appData, setAppData] = useState<AppData>(initialData);
   const [currentProfile, setCurrentProfile] = useState<ProfileId>('personal');
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
-    try {
-      const storedData = localStorage.getItem(STORAGE_KEY);
-      if (storedData) {
-        setAppData(JSON.parse(storedData));
-      }
-    } catch (error) {
-      console.error("Failed to load data from localStorage", error);
-    }
+    const unsubscribes = PROFILES.map(profile => {
+      const docRef = doc(db, "financial_data", profile.id);
+      return onSnapshot(docRef, (docSnap) => {
+        if (docSnap.exists()) {
+          setAppData(prevData => ({
+            ...prevData,
+            [profile.id]: docSnap.data() as AppData[ProfileId],
+          }));
+        } else {
+          // If doc doesn't exist, create it with initial data
+          console.log(`No document for ${profile.id}, creating with initial data.`);
+          setDoc(docRef, initialData[profile.id]);
+        }
+      });
+    });
+
     setIsInitialized(true);
+
+    return () => unsubscribes.forEach(unsub => unsub());
   }, []);
 
-  useEffect(() => {
-    if (isInitialized) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      } catch (error) {
-        console.error("Failed to save data to localStorage", error);
-      }
-    }
-  }, [appData, isInitialized]);
-
-  const addTransaction = (transaction: Transaction) => {
-    setAppData(prevData => ({
-      ...prevData,
-      [currentProfile]: {
-        ...prevData[currentProfile],
-        transactions: [transaction, ...prevData[currentProfile].transactions],
-      }
-    }));
+  const addTransaction = async (transaction: Transaction) => {
+    const profileId = currentProfile;
+    const docRef = doc(db, "financial_data", profileId);
+    const updatedTransactions = [transaction, ...appData[profileId].transactions];
+    await setDoc(docRef, { ...appData[profileId], transactions: updatedTransactions }, { merge: true });
   };
 
-  const addGoal = (goal: Goal) => {
-    setAppData(prevData => ({
-      ...prevData,
-      [currentProfile]: {
-        ...prevData[currentProfile],
-        goals: [goal, ...prevData[currentProfile].goals],
-      }
-    }));
+  const addGoal = async (goal: Goal) => {
+    const profileId = currentProfile;
+    const docRef = doc(db, "financial_data", profileId);
+    const updatedGoals = [goal, ...appData[profileId].goals];
+    await setDoc(docRef, { ...appData[profileId], goals: updatedGoals }, { merge: true });
   }
 
   const value = {
-    profiles: [
-      { id: 'personal' as ProfileId, name: 'Personal' },
-      { id: 'family' as ProfileId, name: 'Family' },
-      { id: 'business' as ProfileId, name: 'Business' },
-    ],
+    profiles: PROFILES,
     currentProfile,
     setCurrentProfile,
     appData,
