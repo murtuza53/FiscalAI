@@ -54,6 +54,7 @@ export default function TransactionsPage() {
                                 <TableHead className="hidden md:table-cell">Category</TableHead>
                                 <TableHead className="hidden sm:table-cell">Type</TableHead>
                                 <TableHead className="text-right">Amount</TableHead>
+                                <TableHead className="text-right hidden lg:table-cell">Tax</TableHead>
                                 <TableHead className="text-right hidden md:table-cell">Cumulative Total</TableHead>
                                 <TableHead className="w-[50px] text-right">Actions</TableHead>
                             </TableRow>
@@ -75,6 +76,14 @@ export default function TransactionsPage() {
                                     <TableCell className={`text-right font-semibold ${transaction.type === 'income' ? 'text-green-600' : 'text-foreground'}`}>
                                         {transaction.type === 'income' ? '+' : '-'}
                                         {formatCurrency(transaction.amount)}
+                                    </TableCell>
+                                    <TableCell className="text-right hidden lg:table-cell">
+                                        {formatCurrency(transaction.tax)}
+                                        {transaction.amount > 0 && (
+                                            <div className="text-xs text-muted-foreground">
+                                                ({((transaction.tax / transaction.amount) * 100).toFixed(1)}%)
+                                            </div>
+                                        )}
                                     </TableCell>
                                     <TableCell className="text-right font-medium hidden md:table-cell">
                                         {formatCurrency(transaction.cumulativeTotal)}

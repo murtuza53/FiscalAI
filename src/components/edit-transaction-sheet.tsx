@@ -36,6 +36,7 @@ const transactionSchema = z.object({
   description: z.string().min(1, "Description is required"),
   category: z.string().min(1, "Category is required"),
   amount: z.coerce.number().positive("Amount must be positive"),
+  tax: z.coerce.number().min(0, "Tax cannot be negative").optional(),
   type: z.enum(["income", "expense"]),
 });
 
@@ -57,7 +58,7 @@ export function EditTransactionSheet({ transaction, children }: { transaction: T
       ...values,
       id: transaction.id,
       date: format(values.date, "yyyy-MM-dd"),
-      tax: transaction.tax, // Keep original tax for simplicity
+      tax: values.tax || 0,
     };
     updateTransaction(updatedTransaction);
     form.reset();
@@ -163,20 +164,35 @@ export function EditTransactionSheet({ transaction, children }: { transaction: T
                 </FormItem>
               )}
             />
-
-            <FormField
-              control={form.control}
-              name="amount"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Amount</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="0.00" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            
+            <div className="flex gap-4">
+                <FormField
+                    control={form.control}
+                    name="amount"
+                    render={({ field }) => (
+                        <FormItem className="flex-1">
+                        <FormLabel>Amount</FormLabel>
+                        <FormControl>
+                            <Input type="number" placeholder="0.00" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="tax"
+                    render={({ field }) => (
+                        <FormItem className="w-1/3">
+                        <FormLabel>Tax</FormLabel>
+                        <FormControl>
+                            <Input type="number" placeholder="0.00" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
 
             <FormField
               control={form.control}
