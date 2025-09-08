@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
@@ -12,6 +13,7 @@ interface DataContextType {
   appData: AppData;
   currentProfileData: AppData[ProfileId];
   addTransaction: (transaction: Transaction) => void;
+  updateTransaction: (transaction: Transaction) => void;
   addGoal: (goal: Goal) => void;
   isInitialized: boolean;
 }
@@ -58,6 +60,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
     await setDoc(docRef, { ...appData[profileId], transactions: updatedTransactions }, { merge: true });
   };
 
+  const updateTransaction = async (updatedTransaction: Transaction) => {
+    const profileId = currentProfile;
+    const docRef = doc(db, "financial_data", profileId);
+    const updatedTransactions = appData[profileId].transactions.map(t =>
+      t.id === updatedTransaction.id ? updatedTransaction : t
+    );
+    await setDoc(docRef, { ...appData[profileId], transactions: updatedTransactions }, { merge: true });
+  };
+
   const addGoal = async (goal: Goal) => {
     const profileId = currentProfile;
     const docRef = doc(db, "financial_data", profileId);
@@ -72,6 +83,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     appData,
     currentProfileData: appData[currentProfile],
     addTransaction,
+    updateTransaction,
     addGoal,
     isInitialized,
   };

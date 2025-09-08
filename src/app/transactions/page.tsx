@@ -1,12 +1,17 @@
 
 "use client";
 
-import { AddTransactionSheet } from "@/components/add-transaction-sheet";
+import { EditTransactionSheet } from "@/components/edit-transaction-sheet";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useData } from "@/context/data-provider";
 import { Transaction } from "@/lib/data";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { MoreHorizontal } from "lucide-react";
+import { AddTransactionSheet } from "@/components/add-transaction-sheet";
+
 
 export default function TransactionsPage() {
     const { currentProfileData } = useData();
@@ -49,6 +54,7 @@ export default function TransactionsPage() {
                                 <TableHead className="hidden sm:table-cell">Type</TableHead>
                                 <TableHead className="text-right">Amount</TableHead>
                                 <TableHead className="text-right hidden md:table-cell">Cumulative Total</TableHead>
+                                <TableHead className="w-[50px] text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -71,6 +77,23 @@ export default function TransactionsPage() {
                                     </TableCell>
                                     <TableCell className="text-right font-medium hidden md:table-cell">
                                         {formatCurrency(transaction.cumulativeTotal)}
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                                    <span className="sr-only">Open menu</span>
+                                                    <MoreHorizontal className="h-4 w-4" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <EditTransactionSheet transaction={transaction}>
+                                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                                        Edit
+                                                    </DropdownMenuItem>
+                                                </EditTransactionSheet>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
                                     </TableCell>
                                 </TableRow>
                             ))}
