@@ -14,6 +14,7 @@ interface DataContextType {
   currentProfileData: AppData[ProfileId];
   addTransaction: (transaction: Transaction) => void;
   updateTransaction: (transaction: Transaction) => void;
+  deleteTransaction: (transactionId: string) => void;
   addGoal: (goal: Goal) => void;
   isInitialized: boolean;
 }
@@ -69,6 +70,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
     await setDoc(docRef, { ...appData[profileId], transactions: updatedTransactions }, { merge: true });
   };
 
+  const deleteTransaction = async (transactionId: string) => {
+    const profileId = currentProfile;
+    const docRef = doc(db, "financial_data", profileId);
+    const updatedTransactions = appData[profileId].transactions.filter(t => t.id !== transactionId);
+    await setDoc(docRef, { ...appData[profileId], transactions: updatedTransactions }, { merge: true });
+  };
+
   const addGoal = async (goal: Goal) => {
     const profileId = currentProfile;
     const docRef = doc(db, "financial_data", profileId);
@@ -84,6 +92,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     currentProfileData: appData[currentProfile],
     addTransaction,
     updateTransaction,
+    deleteTransaction,
     addGoal,
     isInitialized,
   };

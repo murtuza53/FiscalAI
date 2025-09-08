@@ -7,10 +7,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useData } from "@/context/data-provider";
 import { Transaction } from "@/lib/data";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
 import { AddTransactionSheet } from "@/components/add-transaction-sheet";
+import { DeleteTransactionDialog } from "@/components/delete-transaction-dialog";
 
 
 export default function TransactionsPage() {
@@ -92,6 +93,12 @@ export default function TransactionsPage() {
                                                         Edit
                                                     </DropdownMenuItem>
                                                 </EditTransactionSheet>
+                                                <DropdownMenuSeparator />
+                                                <DeleteTransactionDialog transactionId={transaction.id}>
+                                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-red-600">
+                                                        Delete
+                                                    </DropdownMenuItem>
+                                                </DeleteTransactionDialog>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </TableCell>
