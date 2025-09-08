@@ -31,7 +31,7 @@ export default function TransactionsPage() {
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
-                <h1 className="text-3xl font-bold font-headline">Transactions</h1>
+                <h1 className="text-2xl md:text-3xl font-bold font-headline">Transactions</h1>
                 <AddTransactionSheet />
             </div>
             
@@ -43,21 +43,24 @@ export default function TransactionsPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="w-[120px]">Date</TableHead>
+                                <TableHead className="w-[100px] hidden sm:table-cell">Date</TableHead>
                                 <TableHead>Description</TableHead>
-                                <TableHead>Category</TableHead>
-                                <TableHead>Type</TableHead>
+                                <TableHead className="hidden md:table-cell">Category</TableHead>
+                                <TableHead className="hidden sm:table-cell">Type</TableHead>
                                 <TableHead className="text-right">Amount</TableHead>
-                                <TableHead className="text-right">Cumulative Total</TableHead>
+                                <TableHead className="text-right hidden md:table-cell">Cumulative Total</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {transactionsWithCumulativeTotal.map((transaction: Transaction & { cumulativeTotal: number }) => (
                                 <TableRow key={transaction.id}>
-                                    <TableCell>{transaction.date}</TableCell>
-                                    <TableCell className="font-medium">{transaction.description}</TableCell>
-                                    <TableCell>{transaction.category}</TableCell>
-                                    <TableCell>
+                                    <TableCell className="hidden sm:table-cell">{transaction.date}</TableCell>
+                                    <TableCell className="font-medium">
+                                        <div>{transaction.description}</div>
+                                        <div className="text-xs text-muted-foreground sm:hidden">{transaction.date}</div>
+                                    </TableCell>
+                                    <TableCell className="hidden md:table-cell">{transaction.category}</TableCell>
+                                    <TableCell className="hidden sm:table-cell">
                                         <Badge variant={transaction.type === 'income' ? 'secondary' : 'outline'}>
                                             {transaction.type}
                                         </Badge>
@@ -66,7 +69,7 @@ export default function TransactionsPage() {
                                         {transaction.type === 'income' ? '+' : '-'}
                                         {formatCurrency(transaction.amount)}
                                     </TableCell>
-                                    <TableCell className="text-right font-medium">
+                                    <TableCell className="text-right font-medium hidden md:table-cell">
                                         {formatCurrency(transaction.cumulativeTotal)}
                                     </TableCell>
                                 </TableRow>

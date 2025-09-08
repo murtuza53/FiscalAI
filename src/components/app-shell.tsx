@@ -20,6 +20,7 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ProfileSwitcher } from './profile-switcher';
+import { useSidebar } from './ui/sidebar';
 
 const navItems = [
   { href: '/', icon: Home, label: 'Dashboard' },
@@ -27,6 +28,24 @@ const navItems = [
   { href: '/receipts', icon: Receipt, label: 'Receipts' },
   { href: '/goals', icon: Target, label: 'Goals' },
 ];
+
+function PageHeader() {
+    const { isMobile } = useSidebar();
+    const pathname = usePathname();
+    const currentNavItem = navItems.find(item => item.href === pathname);
+    const pageTitle = currentNavItem ? currentNavItem.label : 'Dashboard';
+
+    return (
+        <header className="flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm sticky top-0 px-4 lg:px-6 z-30">
+            <SidebarTrigger className="md:hidden"/>
+            <div className="w-full flex-1">
+               {isMobile && <h1 className="text-lg font-semibold">{pageTitle}</h1>}
+            </div>
+            <ProfileSwitcher />
+        </header>
+    );
+}
+
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -65,13 +84,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm sticky top-0 px-4 lg:px-6 z-30">
-            <SidebarTrigger className="md:hidden"/>
-            <div className="w-full flex-1">
-              {/* Future elements like breadcrumbs can go here */}
-            </div>
-            <ProfileSwitcher />
-        </header>
+        <PageHeader />
         <main className="flex-1 p-4 lg:p-6 bg-background">{children}</main>
       </SidebarInset>
     </SidebarProvider>
